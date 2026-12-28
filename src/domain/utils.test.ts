@@ -21,7 +21,6 @@ const workOrderMock: WorkOrder = {
 }
 
 
-
 describe('tests WorkOrder validation', () => {
     test('Valid order return true', () => {
         expect(isValidWorkOrder(workOrderMock)).toBe(true);
@@ -34,18 +33,51 @@ describe('tests WorkOrder validation', () => {
         { ...workOrderMock, id: 1 },
         { ...workOrderMock, id: undefined },
         { ...workOrderMock, id: null },
-    ])("Checks invalid order $id", (order) => {
+    ])("Checks invalid order id: $id", (order) => {
         expect(isValidWorkOrder(order)).toBe(false);
-
     })
+
     it.each([
         { ...workOrderMock, title: "  " },
         { ...workOrderMock, title: "" },
         { ...workOrderMock, title: 1234 },
         { ...workOrderMock, title: undefined },
         { ...workOrderMock, title: null },
-    ])("Checks invalid order $title", (order) => {
+    ])("Checks invalid order title: $title", (order) => {
         expect(isValidWorkOrder(order)).toBe(false);
+    })
 
+    const orderCopy: WorkOrder = structuredClone(workOrderMock);
+    it.each([
+        { ...orderCopy, machine: 1234 },
+        { ...orderCopy, machine: null },
+        { ...orderCopy, machine: {} },
+        { ...orderCopy, machine: { ...machineMock, id: undefined } },
+        { ...orderCopy, machine: { ...machineMock, name: "" } },
+        { ...orderCopy, machine: { ...machineMock, location: "" } },
+
+    ])("Checks invalid order machine: $machine", (order) => {
+        expect(isValidWorkOrder(order)).toBe(false);
+    })
+
+    it.each([
+        { ...workOrderMock, description: 1234 },
+    ])("Checks invalid order description: $description", (order) => {
+        expect(isValidWorkOrder(order)).toBe(false);
+    })
+
+    it.each([
+        { ...workOrderMock, priority: 1234 },
+        { ...workOrderMock, priority: "abc" },
+    ])("Checks invalid order priority: $priority", (order) => {
+        expect(isValidWorkOrder(order)).toBe(false);
+    })
+
+    it.each([
+        { ...workOrderMock, status: 1234 },
+        { ...workOrderMock, status: undefined },
+        { ...workOrderMock, status: { kind: "Something" } },
+    ])("Checks invalid order status: $status", (order) => {
+        expect(isValidWorkOrder(order)).toBe(false);
     })
 }) 

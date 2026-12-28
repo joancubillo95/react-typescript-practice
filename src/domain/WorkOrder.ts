@@ -8,7 +8,7 @@ export interface WorkOrder {
     machine: Machine;
     title: string;
     description?: string;
-    priority: 'Low' | 'Medium' | 'High' | 'Critical';
+    priority: "Low" | "Medium" | "High" | "Critical";
     status: Status;
     createdDate: Date;
 }
