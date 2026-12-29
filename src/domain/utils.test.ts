@@ -1,6 +1,6 @@
 import type { Machine, MachineId } from "./Machine";
 import type { WorkOrder, WorkOrderId } from "./WorkOrder";
-import { describe, expect, it, test } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { isValidWorkOrder } from "./utils";
 
@@ -20,10 +20,21 @@ const workOrderMock: WorkOrder = {
     createdDate: new Date('01-01-2026'),
 }
 
+const workOrderNoDesc: WorkOrder = { ...workOrderMock, description: undefined }
+const workOrderInProgress: WorkOrder = { ...workOrderMock, status: { kind: "In progress", assignee: "someone", startDate: new Date() } }
+const workOrderDone: WorkOrder = { ...workOrderMock, status: { kind: "Done", completionDate: new Date() } }
+const workOrderCancelled: WorkOrder = { ...workOrderMock, status: { kind: "Cancelled", reason: "some reason" } }
+
 
 describe('tests WorkOrder validation', () => {
-    test('Valid order return true', () => {
-        expect(isValidWorkOrder(workOrderMock)).toBe(true);
+    it.each([
+        workOrderMock,
+        workOrderNoDesc,
+        workOrderInProgress,
+        workOrderDone,
+        workOrderCancelled
+    ])("Valid order return true", (order) => {
+        expect(isValidWorkOrder(order)).toBe(true);
     })
 
     it.each([
@@ -76,8 +87,8 @@ describe('tests WorkOrder validation', () => {
         { ...workOrderMock, status: 1234 },
         { ...workOrderMock, status: undefined },
         { ...workOrderMock, status: { kind: "Something" } },
-        { ...workOrderMock, status: { kind: "In progress", asignee: "someone", startDate: new Date('nonsense') } },
-        { ...workOrderMock, status: { kind: "In progress", asignee: "", startDate: new Date() } },
+        { ...workOrderMock, status: { kind: "In progress", assignee: "someone", startDate: new Date('nonsense') } },
+        { ...workOrderMock, status: { kind: "In progress", assignee: "", startDate: new Date() } },
         { ...workOrderMock, status: { kind: "Done", completionDate: new Date('nonsense') } },
         { ...workOrderMock, status: { kind: "Cancelled", reason: "" } },
     ])("Checks invalid order status: $status", (order) => {
