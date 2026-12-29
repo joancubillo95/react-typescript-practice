@@ -6,3 +6,7 @@ export interface Machine {
     name: string;
     location: string;
 }
+
+export const toMachineId = (id: string): MachineId => {
+    return id as MachineId;
+}
