@@ -47,14 +47,13 @@ describe('tests WorkOrder validation', () => {
         expect(isValidWorkOrder(order)).toBe(false);
     })
 
-    const orderCopy: WorkOrder = structuredClone(workOrderMock);
     it.each([
-        { ...orderCopy, machine: 1234 },
-        { ...orderCopy, machine: null },
-        { ...orderCopy, machine: {} },
-        { ...orderCopy, machine: { ...machineMock, id: undefined } },
-        { ...orderCopy, machine: { ...machineMock, name: "" } },
-        { ...orderCopy, machine: { ...machineMock, location: "" } },
+        { ...workOrderMock, machine: 1234 },
+        { ...workOrderMock, machine: null },
+        { ...workOrderMock, machine: {} },
+        { ...workOrderMock, machine: { ...machineMock, id: undefined } },
+        { ...workOrderMock, machine: { ...machineMock, name: "" } },
+        { ...workOrderMock, machine: { ...machineMock, location: "" } },
 
     ])("Checks invalid order machine: $machine", (order) => {
         expect(isValidWorkOrder(order)).toBe(false);
@@ -77,7 +76,18 @@ describe('tests WorkOrder validation', () => {
         { ...workOrderMock, status: 1234 },
         { ...workOrderMock, status: undefined },
         { ...workOrderMock, status: { kind: "Something" } },
+        { ...workOrderMock, status: { kind: "In progress", asignee: "someone", startDate: new Date('nonsense') } },
+        { ...workOrderMock, status: { kind: "In progress", asignee: "", startDate: new Date() } },
+        { ...workOrderMock, status: { kind: "Done", completionDate: new Date('nonsense') } },
+        { ...workOrderMock, status: { kind: "Cancelled", reason: "" } },
     ])("Checks invalid order status: $status", (order) => {
+        expect(isValidWorkOrder(order)).toBe(false);
+    })
+
+    it.each([
+        { ...workOrderMock, createdDate: 1234 },
+        { ...workOrderMock, createdDate: new Date('nonsense') }
+    ])("Checks invalid order createdDate: $createdDate", (order) => {
         expect(isValidWorkOrder(order)).toBe(false);
     })
 }) 
